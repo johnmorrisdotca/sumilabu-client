@@ -378,7 +378,7 @@ export function createBoard(options: BoardOptions): Board {
   }
 
   async function write(method: string, path: string, actor: string | null, body?: unknown, wait?: number): Promise<Answer> {
-    if (actor && !/^[\x20-\x7e]{1,80}$/.test(actor)) throw new TypeError("The name of who is writing travels in a header: use at most 80 plain Latin letters, digits and signs.");
+    if (actor && !/^[\x20-\x7e\xa0-\xff]{1,80}$/.test(actor)) throw new TypeError("The name of who is writing travels in a header: use at most 80 plain Latin letters, digits and signs.");
     const { response, bytes } = await send(
       path,
       {

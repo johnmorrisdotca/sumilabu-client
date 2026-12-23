@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use SumiLabu Client in your work, please cite it as below."
 title: "SumiLabu Client"
 type: software
-version: 1.1.1
+version: 1.1.2
 date-released: "2026-12-23"
 authors:
   - family-names: Morris

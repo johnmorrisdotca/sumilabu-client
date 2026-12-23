@@ -130,3 +130,9 @@ test("a short id works when its letters are not the project's name", async () =>
   expect((await ask("done", "DS-2", "--version", "1.0.0", "--by", "Ann")).out).toMatch(/^DS-2 done in 1\.0\.0/);
   expect(await ask("show", "DS-9")).toMatchObject({ code: 1 });
 });
+
+test("a name with an accent arrives as it was written", async () => {
+  expect((await demo("add", "Name the clock", "--by", "José")).out).toMatch(/^added DEMO-/);
+  const id = /DEMO-\d+/.exec((await demo("add", "Paint the clock", "--by", "José")).out)?.[0] as string;
+  expect((await demo("claim", id, "José")).out).toContain("held by José");
+});
