@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.0] - 2026-12-23
+
+`sumilabu-task` now takes the place of an app's own task script without anybody learning new words.
+
+- A ticket's key works wherever its id does.
+- `--fix`, `--kind`, `ship` and `edit --append`, as some apps' scripts had them.
+- `add --image <picture>` files a ticket with its pictures, and `show` saves a ticket's pictures and prints where.
+- `--env <file>` reads settings from a file, and `--areas <a,b,c>` refuses an area the project does not have.
+- A board named `…-dev` takes its key from `SUMILABU_BOARD_DEV_TOKEN`.
+
 ## [1.0.0] - 2026-12-23
 
 The first release.

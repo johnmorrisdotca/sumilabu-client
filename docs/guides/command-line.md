@@ -15,9 +15,11 @@ Name the project's own board once, in `package.json`:
 
 Then `pnpm task` prints what is waiting and who holds what. When `--board` is given twice the last one counts, so `pnpm task --board another-app` asks for another board.
 
+Two more settings belong in that script when the app needs them. `--env .env.local` reads the key and address from a file, and `--areas web,api` refuses any other area. A ticket's key works wherever its id does.
+
 ## Where the key comes from
 
-For the project's own board the command uses `SUMILABU_BOARD_TOKEN` when it is set. Otherwise, and always for another board, it looks on your computer:
+For the project's own board the command uses `SUMILABU_BOARD_TOKEN` when it is set, or `SUMILABU_BOARD_DEV_TOKEN` for a board named `…-dev`. Otherwise, and always for another board, it looks on your computer:
 
 1. on a Mac, the keychain item named `sumilabu board <project>`;
 2. the first line of the file `~/.config/sumilabu-board/<project>`.
@@ -28,7 +30,7 @@ The key is never printed, and it is never sent for a board it does not belong to
 
 ```sh
 pnpm task                                   # what is waiting and who holds what
-pnpm task show MY-APP-12                    # one ticket, its links, notes and pictures
+pnpm task show MY-APP-12                    # one ticket, its links and notes; its pictures are saved as files
 pnpm task add "Show the date" --detail "In the corner." --by "Ann"
 pnpm task claim MY-APP-12 --by "Ann"        # yours for six hours
 pnpm task note MY-APP-12 "Tried on a phone." --by "Ann"

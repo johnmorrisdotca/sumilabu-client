@@ -15,9 +15,11 @@ description: "sumilabu-task を使って、ターミナルからチケットを�
 
 これで `pnpm task` と打つと、未着手のチケットと、だれがどれを作業中かが表示されます。`--board` を二回書くと、あとのほうが使われます。`pnpm task --board another-app` で、別のボードを見られます。
 
+必要なら、この行に設定を二つ足せます。`--env .env.local` は、キーとアドレスをファイルから読みます。`--areas web,api` は、指定したエリア以外を断ります。チケットの番号を書くところには、チケットキーも書けます。
+
 ## キーの場所
 
-プロジェクト自身のボードでは、`SUMILABU_BOARD_TOKEN` があればそれを使います。ない場合と、別のボードを見る場合は、パソコンの中を次の順に探します。
+プロジェクト自身のボードでは、`SUMILABU_BOARD_TOKEN` があればそれを使います。ただし、ボードの名前が `-dev` で終わる場合は、代わりに `SUMILABU_BOARD_DEV_TOKEN` を使います。ない場合と、別のボードを見る場合は、パソコンの中を次の順に探します。
 
 1. Mac では、キーチェーンの `sumilabu board <プロジェクト名>` という項目
 2. ファイル `~/.config/sumilabu-board/<プロジェクト名>` の最初の行
@@ -28,7 +30,7 @@ description: "sumilabu-task を使って、ターミナルからチケットを�
 
 ```sh
 pnpm task                                   # what is waiting and who holds what
-pnpm task show MY-APP-12                    # one ticket, its links, notes and pictures
+pnpm task show MY-APP-12                    # one ticket, its links and notes; its pictures are saved as files
 pnpm task add "Show the date" --detail "In the corner." --by "Ann"
 pnpm task claim MY-APP-12 --by "Ann"        # yours for six hours
 pnpm task note MY-APP-12 "Tried on a phone." --by "Ann"

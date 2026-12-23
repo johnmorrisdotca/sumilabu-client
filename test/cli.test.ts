@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { type Server, createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -63,7 +63,41 @@ test("a picture is attached", async () => {
   const file = join(home, "clock.png");
   writeFileSync(file, new Uint8Array([0x89, 0x50, 0x4e, 0x47]));
   expect((await demo("attach", "DEMO-2", file, "--by", "Ann")).out).toContain("added to DEMO-2");
-  expect((await demo("show", "DEMO-2")).out).toContain("(image/png, 1 KB)");
+  const [, saved] = (await demo("show", "DEMO-2")).out.match(/picture (\S+\.png) \(image\/png, 1 KB\)/) ?? [];
+  expect(readFileSync(saved as string)).toEqual(readFileSync(file));
+});
+
+test("the spellings an app's own script had still work", async () => {
+  const file = join(home, "clock.png");
+  const added = (await demo("add", "Dim the screen at night", "--fix", "--key", "dim-at-night", "--image", file, "--by", "Ann")).out;
+  expect(added).toMatch(/^added (DEMO-\d+) .*\n.*clock\.png added to \1/);
+  expect((await demo("add", "Tidy the settings page", "--kind", "chore", "--by", "Ann")).code).toBe(0);
+  expect((await demo()).out).toMatch(/CHORE .*Tidy the settings page/);
+  expect((await demo("claim", "dim-at-night", "Ann")).out).toMatch(/^dim-at-night in progress/);
+  expect((await demo("edit", "dim-at-night", "--append", "Tried at dusk.", "--by", "Ann")).out).toMatch(/^note added to dim-at-night/);
+  expect((await demo("link", "dim-at-night", "--related", "DEMO-2", "--by", "Ann")).code).toBe(0);
+  expect((await demo("ship", "dim-at-night", "--version", "1.3.0", "--by", "Ann")).out).toMatch(/^dim-at-night done in 1\.3\.0/);
+  expect((await demo("claim", "no-such-key", "Ann")).code).toBe(1);
+});
+
+test("a ticket is not filed when its picture or its kind is wrong", async () => {
+  const before = (await demo()).out;
+  expect((await demo("add", "A picture that is not there", "--image", join(home, "none.png"), "--by", "Ann")).code).toBe(1);
+  expect((await demo("add", "A picture from nobody", "--image", join(home, "clock.png"))).err).toContain("--by");
+  expect((await demo("add", "Two kinds at once", "--bug", "--chore")).err).toContain("one kind");
+  expect((await demo("add", "A kind of its own", "--kind", "wish")).err).toContain("feature, fix, chore");
+  expect((await demo()).out).toBe(before);
+});
+
+test("a script can name a settings file and the project's areas", async () => {
+  const file = join(home, "settings");
+  writeFileSync(file, "SUMILABU_BOARD_DEV_TOKEN=dev-key\nSUMILABU_BOARD_TOKEN=not-this-one\n");
+  expect((await demo("--env", file)).code).toBe(0);
+  expect((await demo("--env", join(home, "not-there"))).code).toBe(0);
+  await run("--board", "demo-dev", "--env", file);
+  expect(board.requests.at(-1)?.headers.get("authorization")).toBe("Bearer dev-key");
+  expect((await demo("--areas", "web,api", "add", "An area nobody has", "--area", "moon")).err).toContain("The areas are web, api.");
+  expect((await demo("--areas", "web,api", "add", "An area we do have", "--area", "api")).code).toBe(0);
 });
 
 test("another board takes its own key, never this one's", async () => {
