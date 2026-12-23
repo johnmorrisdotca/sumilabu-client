@@ -5,8 +5,8 @@ type Row = Omit<Ticket, "heldNow">;
 const MOVES: Record<TicketStatus, string[]> = { open: ["inProgress", "dropped"], inProgress: ["open", "dropped"], done: [], dropped: ["open"] };
 
 /** A board in memory that answers as the real one does: the same addresses, statuses and refusals. */
-export function memoryBoard(options: { project?: string; token?: string } = {}) {
-  const { project = "demo", token = "demo-key" } = options;
+export function memoryBoard(options: { project?: string; token?: string; prefix?: string } = {}) {
+  const { project = "demo", token = "demo-key", prefix = project.toUpperCase() } = options;
   const rows: Row[] = [];
   const notes: { id: string; ticketId: string; body: string; by: string; createdAt: string }[] = [];
   const edits: { id: string; ticketId: string; field: string; oldValue: string | null; newValue: string | null; editedBy: string; editedAt: string }[] = [];
@@ -79,7 +79,7 @@ export function memoryBoard(options: { project?: string; token?: string } = {}) 
       if (holder) return no(409, "key_taken", { problems: [`The key ${draft.key} already belongs to ticket ${holder.id} in this project.`], ticketId: holder.id });
       const seq = rows.length + 1;
       const row: Row = {
-        id: `ticket${String(seq).padStart(4, "0")}`, projectKey: project, key: draft.key ?? null, seq, shortId: `${project.toUpperCase()}-${seq}`, parentId: null,
+        id: `ticket${String(seq).padStart(4, "0")}`, projectKey: project, key: draft.key ?? null, seq, shortId: `${prefix}-${seq}`, parentId: null,
         title: draft.title.trim(), detail: draft.detail?.trim() || null, area: draft.area ?? null, kind: draft.kind ?? "feature", status: "open", priority: null, effort: null,
         askedBy: draft.askedBy ?? actor, claimedBy: null, claimedAt: null, releasedIn: null, releasedEntry: null, releasedAt: null, editedBy: null, editedAt: null, createdAt: iso(), movedAt: iso(),
       };
@@ -88,7 +88,7 @@ export function memoryBoard(options: { project?: string; token?: string } = {}) 
     }
     if (id === "import") {
       const incoming = body.tickets as Row[];
-      for (const row of incoming) rows.push({ ...row, projectKey: project, seq: rows.length + 1, shortId: `${project.toUpperCase()}-${rows.length + 1}` });
+      for (const row of incoming) rows.push({ ...row, projectKey: project, seq: rows.length + 1, shortId: `${prefix}-${rows.length + 1}` });
       return ok({ imported: incoming.length });
     }
     const row = find(id);

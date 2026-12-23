@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.1] - 2026-12-23
+
+- `sumilabu-task` finds a ticket by its short id when the id's letters are not the project's name.
+
 ## [1.1.0] - 2026-12-23
 
 `sumilabu-task` now takes the place of an app's own task script without anybody learning new words.

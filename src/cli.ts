@@ -145,8 +145,12 @@ async function main(argv: string[]): Promise<void> {
 
   const [command = "list", id = "", ...rest] = positionals;
   const say = (what: string) => console.log(`${what} on ${board.host}`);
-  const whole = async (name: string) =>
-    /^c[a-z0-9]{20,}$/.test(name) || name.toLowerCase().replace(/-\d+$/, "") === project.toLowerCase() ? name : ((await board.getByKey(name))?.id ?? name);
+  const whole = async (name: string) => {
+    if (/^c[a-z0-9]{20,}$/.test(name) || /^[A-Z][A-Z0-9-]*-\d+$/.test(name)) return name;
+    const numbered = /-\d+$/.test(name) ? await board.get(name) : null;
+    if (numbered) return numbered.id;
+    return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(name) ? ((await board.getByKey(name))?.id ?? name) : name;
+  };
   const needId = () => (id ? whole(id) : usage(`Which ticket? sumilabu-task ${command} <id>`));
   const areas = project === own ? values.areas?.split(",").map((area) => area.trim()) : undefined;
   const checkArea = (area?: string) => {

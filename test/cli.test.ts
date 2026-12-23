@@ -9,6 +9,7 @@ import { memoryBoard } from "./memoryBoard.js";
 
 const board = memoryBoard();
 const other = memoryBoard({ project: "other", token: "other-key" });
+const stats = memoryBoard({ project: "demo-stats", prefix: "DS" });
 const home = mkdtempSync(join(tmpdir(), "sumilabu-client-cli-"));
 let server: Server;
 let url: string;
@@ -19,7 +20,7 @@ beforeAll(async () => {
   server = createServer(async (request, response) => {
     const parts: Buffer[] = [];
     for await (const part of request) parts.push(part as Buffer);
-    const target = request.url?.includes("/projects/other/") ? other : board;
+    const target = request.url?.includes("/projects/other/") ? other : request.url?.includes("/projects/demo-stats/") ? stats : board;
     const answer = await target.fetch(`http://localhost${request.url}`, { method: request.method, headers: request.headers as Record<string, string>, body: Buffer.concat(parts).toString() || undefined });
     response.writeHead(answer.status, Object.fromEntries(answer.headers));
     response.end(Buffer.from(await answer.arrayBuffer()));
@@ -117,4 +118,15 @@ test("mistakes are said in words", async () => {
   expect((await demo("grade", "DEMO-2", "--priority", "urgent")).err).toContain("high, normal, low or none");
   expect((await demo("show", "DEMO-9")).err).toBe("There is no ticket DEMO-9.\n");
   expect((await run("--help")).out).toContain("sumilabu-task --board <project>");
+});
+
+test("a short id works when its letters are not the project's name", async () => {
+  const ask = (...args: string[]) => run("--board", "demo-stats", ...args);
+  expect(await ask("add", "Count the launches", "--key", "launch-2", "--by", "Ann")).toMatchObject({ code: 0 });
+  await ask("add", "Count the landings", "--by", "Ann");
+  expect((await ask("show", "DS-1")).out).toContain("Count the launches");
+  expect((await ask("show", "ds-2")).out).toContain("Count the landings");
+  expect((await ask("show", "launch-2")).out).toContain("Count the launches");
+  expect((await ask("done", "DS-2", "--version", "1.0.0", "--by", "Ann")).out).toMatch(/^DS-2 done in 1\.0\.0/);
+  expect(await ask("show", "DS-9")).toMatchObject({ code: 1 });
 });

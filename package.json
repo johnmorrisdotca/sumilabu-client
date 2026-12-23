@@ -1,6 +1,6 @@
 {
   "name": "@johnmorrisdotca/sumilabu-client",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "SumiLabu Client スミラブ・クライアント — a client for the SumiLabu ticket board and telemetry: typed calls, refusals in words, a sender that never breaks its caller, and the sumilabu-task command. Zero dependencies.",
   "keywords": [
     "sumilabu",
