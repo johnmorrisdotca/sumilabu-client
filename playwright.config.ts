@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 import { SOFTWARE_GL_ARGS } from "@johnmorrisdotca/kazoku-ui/testing";
 
-const port = Number(process.env.TEST_PORT ?? 9103);
-if (!Number.isInteger(port) || port < 9102 || port > 9126) throw new Error("TEST_PORT must be in 9102 to 9126.");
+const port = Number(process.env.TEST_PORT ?? 9101);
+if (!Number.isInteger(port) || port < 9100 || port > 9124) throw new Error("TEST_PORT must be in 9100 to 9124.");
 const baseURL = `http://127.0.0.1:${port}/`;
 
 export default defineConfig({
