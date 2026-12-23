@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SumiLabu Client: a practice ticket board</title>
+  <meta name="description" content="File, claim and finish tickets on a practice board in your browser, and see the call and the answer for each.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232f5d4a'/%3E%3Cpath d='M28 52l16 16 30-36' fill='none' stroke='white' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="family.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>SumiLabu Client</h1>
+    <kazoku-language-picker languages="en ja" address storage="sumilabu-client.lang"></kazoku-language-picker>
+    <kazoku-theme-switch address storage="johnmorrisdotca.theme"></kazoku-theme-switch>
+    <kazoku-page-header name="SumiLabu Client" what="A practice ticket board" what-ja="練習用のチケットボード"
+      description="File, claim and finish tickets on a practice board in your browser, and see the call and the answer for each."
+      description-ja="ブラウザーの中の練習用ボードでチケットを作り、引き受け、完了にします。それぞれの呼び出しと応答も確認できます。" meta></kazoku-page-header>
+  </header>
+  <p id="intro">This board lives in this page only: nothing is sent anywhere, and it starts again when you reload. The real one needs a key, which stays on a server.</p>
+  <div class="bench">
+    <section class="panel" aria-labelledby="board-title">
+      <h2 id="board-title">The board</h2>
+      <div class="fam-row"><span class="fam-label" id="who-label">You are</span><fieldset class="fam-seg" id="who" aria-labelledby="who-label">
+        <button type="button" data-who="Ann" aria-pressed="true">Ann</button><button type="button" data-who="Ben" aria-pressed="false">Ben</button>
+      </fieldset></div>
+      <form id="new"><label class="fam-label" for="title" id="title-label">What is wanted?</label><input id="title" class="fam-field" autocomplete="off"><button type="submit" class="fam-button" data-primary="true" id="add">File it</button></form>
+      <ul id="tickets"></ul>
+    </section>
+    <section class="panel" aria-labelledby="call-title">
+      <h2 id="call-title">The call</h2>
+      <pre><code id="call"></code></pre>
+      <h2 id="answer-title">The answer</h2>
+      <pre aria-live="polite"><code id="answer"></code></pre>
+    </section>
+  </div>
+  <p class="links"><a href="docs/" id="docs">Documentation</a> <a href="https://github.com/johnmorrisdotca/sumilabu-client">GitHub</a> <a href="https://www.npmjs.com/package/@johnmorrisdotca/sumilabu-client">npm</a></p>
+  <kazoku-page-credits credits="Written by John Morris. MIT licence." credits-ja="制作：John Morris。MIT ライセンス。"></kazoku-page-credits>
+</main>
+<script type="module" src="kazoku-parts.js"></script>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

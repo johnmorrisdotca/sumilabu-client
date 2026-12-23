@@ -1,0 +1,129 @@
+{
+  "name": "@johnmorrisdotca/sumilabu-client",
+  "version": "1.0.0",
+  "description": "SumiLabu Client スミラブ・クライアント — a client for the SumiLabu ticket board and telemetry: typed calls, refusals in words, a sender that never breaks its caller, and the sumilabu-task command. Zero dependencies.",
+  "keywords": [
+    "sumilabu",
+    "ticket-board",
+    "tickets",
+    "ticket-client",
+    "issue-tracker",
+    "task-board",
+    "task-management",
+    "kanban",
+    "backlog",
+    "claim",
+    "lease",
+    "release-tracking",
+    "release-notes",
+    "changelog",
+    "api-client",
+    "rest-client",
+    "http-client",
+    "fetch",
+    "etag",
+    "conditional-requests",
+    "telemetry",
+    "telemetry-client",
+    "monitoring",
+    "observability",
+    "heartbeat",
+    "metrics",
+    "events",
+    "cli",
+    "command-line",
+    "terminal",
+    "nodejs",
+    "nextjs",
+    "serverless",
+    "typescript",
+    "esm",
+    "zero-dependencies",
+    "チケット管理",
+    "課題管理",
+    "タスク管理",
+    "テレメトリー"
+  ],
+  "homepage": "https://johnmorrisdotca.github.io/sumilabu-client/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/johnmorrisdotca/sumilabu-client.git"
+  },
+  "bugs": {
+    "url": "https://github.com/johnmorrisdotca/sumilabu-client/issues"
+  },
+  "author": "John Morris",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "sumilabu-task": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "family": {
+    "notApplicable": {
+      "embed": "nothing to draw in another page: the package is a client, and its demo is a practice board only",
+      "embed-panel": "no embed page, so there is no code for one to copy",
+      "iframe": "no embed page to frame",
+      "script-tag": "a client for programs on a server or a Mac: it carries the board's private key, so it is never loaded in a visitor's browser",
+      "bundlers": "a client for programs on a server or a Mac: it carries the board's private key, so it is never loaded in a visitor's browser; the packed types are checked with bundler resolution in scripts/check-usage.mjs",
+      "react": "a client for programs on a server or a Mac: it carries the board's private key, so it is never loaded in a visitor's browser",
+      "vue": "a client for programs on a server or a Mac: it carries the board's private key, so it is never loaded in a visitor's browser",
+      "svelte": "a client for programs on a server or a Mac: it carries the board's private key, so it is never loaded in a visitor's browser",
+      "angular": "a client for programs on a server or a Mac: it carries the board's private key, so it is never loaded in a visitor's browser",
+      "family-files": "the shared styles, parts and docs site come from kazoku-ui, but its family list does not hold this package yet, so the shared header cannot be drawn"
+    }
+  },
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json",
+    "lint": "biome lint .",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:usage": "pnpm build && node scripts/check-usage.mjs",
+    "check:standard": "node scripts/check-standard.mjs",
+    "check": "pnpm lint && pnpm build && pnpm typecheck && pnpm test:coverage && pnpm check:standard",
+    "site": "pnpm build && node scripts/site.mjs && kazoku-family-css site && kazoku-parts site",
+    "docs:site": "pnpm build && kazoku-docs-site build",
+    "docs:check": "pnpm build && kazoku-docs-site check",
+    "dev": "pnpm site && pnpm docs:site && node scripts/dev.mjs",
+    "test:demo": "pnpm site && kazoku-docs-site build && playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.10",
+    "@johnmorrisdotca/kazoku-ui": "^1.10.2",
+    "@playwright/test": "1.64.0",
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "esbuild": "^0.28.0",
+    "marked": "^18.0.0",
+    "pagefind": "^1.5.2",
+    "typescript": "~5.9.0",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,86 @@
+import { execFile } from "node:child_process";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { type Server, createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, expect, test } from "vitest";
+import { memoryBoard } from "./memoryBoard.js";
+
+const board = memoryBoard();
+const other = memoryBoard({ project: "other", token: "other-key" });
+const home = mkdtempSync(join(tmpdir(), "sumilabu-client-cli-"));
+let server: Server;
+let url: string;
+
+beforeAll(async () => {
+  mkdirSync(join(home, "keys"));
+  writeFileSync(join(home, "keys", "other"), "other-key\n");
+  server = createServer(async (request, response) => {
+    const parts: Buffer[] = [];
+    for await (const part of request) parts.push(part as Buffer);
+    const target = request.url?.includes("/projects/other/") ? other : board;
+    const answer = await target.fetch(`http://localhost${request.url}`, { method: request.method, headers: request.headers as Record<string, string>, body: Buffer.concat(parts).toString() || undefined });
+    response.writeHead(answer.status, Object.fromEntries(answer.headers));
+    response.end(Buffer.from(await answer.arrayBuffer()));
+  });
+  await new Promise<void>((ready) => server.listen(0, "127.0.0.1", ready));
+  url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+afterAll(() => server.close());
+
+const run = (...args: string[]) =>
+  new Promise<{ code: number; out: string; err: string }>((resolve) => {
+    const env = { PATH: process.env.PATH, HOME: home, SUMILABU_BOARD_TOKEN: "demo-key", SUMILABU_BOARD_URL: url, SUMILABU_BOARD_KEY_DIR: join(home, "keys"), SUMILABU_BOARD_CACHE_DIR: join(home, "cache") };
+    execFile(process.execPath, ["dist/cli.js", ...args], { env }, (error, out, err) => resolve({ code: typeof error?.code === "number" ? error.code : 0, out, err }));
+  });
+const demo = (...args: string[]) => run("--board", "demo", ...args);
+
+test("a ticket's whole life, from a terminal", async () => {
+  expect((await demo("add", "Show the date on the clock", "--detail", "In the corner.\nSmall.", "--bug", "--by", "Ann")).out).toMatch(/^added DEMO-1 \(ticket0001\) on 127\.0\.0\.1/);
+  await demo("add", "The whole clock, front and back", "--by", "Ann");
+  expect((await demo("claim", "DEMO-1", "Ann")).out).toMatch(/^DEMO-1 in progress, held by Ann/);
+  expect(await demo("claim", "DEMO-1", "--by", "Ben")).toMatchObject({ code: 1, err: "DEMO-1 is held by Ann.\n" });
+  await demo("grade", "DEMO-2", "--priority", "high", "--effort", "small");
+  await demo("link", "DEMO-1", "--parent", "DEMO-2", "--by", "Ann");
+  await demo("note", "DEMO-1", "Tried on a desk.", "--by", "Ben");
+  const list = (await demo()).out;
+  expect(list).toMatch(/^1 waiting, 1 in progress on 127\.0\.0\.1:\d+ \(demo\)\n\nDEMO-2 .*waiting .*P:high E:small .*The whole clock.*\n {4}DEMO-1 .*FIX .*held by Ann.*\n {8}In the corner\.\n {8}Small\./);
+  const shown = (await demo("show", "DEMO-1")).out;
+  expect(shown).toContain("parent:   DEMO-2");
+  expect(shown).toContain("Tried on a desk.");
+  expect((await demo("edit", "DEMO-1", "--detail", "At the top.", "--by", "Ann")).code).toBe(0);
+  expect((await demo("history", "DEMO-1")).out).toContain("was: In the corner.");
+  expect((await demo("done", "DEMO-1", "--version", "1.2.0", "--by", "Ann")).out).toMatch(/^DEMO-1 done in 1\.2\.0/);
+  expect((await demo("undone", "DEMO-1", "--reason", "It never went out.", "--by", "Ann")).code).toBe(0);
+  expect((await demo("drop", "DEMO-1", "--by", "Ann")).code).toBe(0);
+  expect((await demo("reopen", "DEMO-1", "--by", "Ann")).out).toMatch(/reopened/);
+  expect((await demo("link", "DEMO-1", "--related", "DEMO-2", "--by", "Ann")).out).toMatch(/is related to DEMO-2/);
+  expect((await demo("link", "DEMO-1", "--related", "DEMO-2", "--remove", "--by", "Ann")).out).toMatch(/no longer related/);
+});
+
+test("a picture is attached", async () => {
+  const file = join(home, "clock.png");
+  writeFileSync(file, new Uint8Array([0x89, 0x50, 0x4e, 0x47]));
+  expect((await demo("attach", "DEMO-2", file, "--by", "Ann")).out).toContain("added to DEMO-2");
+  expect((await demo("show", "DEMO-2")).out).toContain("(image/png, 1 KB)");
+});
+
+test("another board takes its own key, never this one's", async () => {
+  expect((await run("--board", "demo", "--board", "other")).out).toMatch(/\(other\)/);
+  expect(other.requests.at(-1)?.headers.get("authorization")).toBe("Bearer other-key");
+  const nowhere = await run("--board", "demo", "--board", "no-key-for-this-one");
+  expect(nowhere).toMatchObject({ code: 1, err: expect.stringContaining("There is no key for the board no-key-for-this-one.") });
+  expect(nowhere.err + nowhere.out).not.toContain("demo-key");
+});
+
+test("mistakes are said in words", async () => {
+  expect((await run()).err).toContain("Which board?");
+  expect((await demo("drop", "DEMO-2")).err).toContain("--by");
+  expect((await demo("shout")).err).toContain('no command "shout"');
+  expect((await demo("add", "Short", "--by", "Ann")).err).toContain("at least 8 characters");
+  expect((await demo("edit", "DEMO-2", "--titel", "A typing mistake", "--by", "Ann")).code).toBe(1);
+  expect((await demo("grade", "DEMO-2", "--priority", "urgent")).err).toContain("high, normal, low or none");
+  expect((await demo("show", "DEMO-9")).err).toBe("There is no ticket DEMO-9.\n");
+  expect((await run("--help")).out).toContain("sumilabu-task --board <project>");
+});

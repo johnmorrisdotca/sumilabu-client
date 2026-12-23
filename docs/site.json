@@ -1,0 +1,17 @@
+{
+  "title": "SumiLabu Client",
+  "kana": "スミラブ・クライアント",
+  "job": "a client for the SumiLabu ticket board and telemetry",
+  "pitch": {
+    "en": "A typed client for the SumiLabu ticket board, a telemetry sender that never breaks the app it sits in, and the same board from a terminal.",
+    "ja": "SumiLabu のチケットボードを型付きで扱うクライアントです。アプリの動作を妨げないテレメトリー送信と、同じボードをターミナルから使うコマンドも入っています。"
+  },
+  "name": {
+    "en": "SumiLabu is the service this package talks to.",
+    "ja": "SumiLabu は、このパッケージが接続するサービスの名前です。"
+  },
+  "entries": {
+    ".": { "en": "The board, its rules and telemetry", "ja": "ボードとその決まり、テレメトリー" },
+    "./node": { "en": "The saved key and the disk cache, for Node", "ja": "保存したキーとディスクのキャッシュ（Node 用）", "platform": "node" }
+  }
+}
