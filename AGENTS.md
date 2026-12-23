@@ -48,7 +48,7 @@ Template: kazoku-ui templates/AGENTS.md. When adopting it, copy it to the repo r
 | Repo | `johnmorrisdotca/sumilabu-client` |
 | Board | `sumilabu` |
 | Title prefix and `--area` | `sumilabu-client` |
-| Ports | 9102 to 9126: 9102 the demo, 9103 the tests |
+| Ports | 9100 to 9124: 9100 the demo, 9101 the tests |
 | Checks before a push | `pnpm check`, `pnpm docs:check`, `pnpm test:usage`, `pnpm test:demo` |
 | Release | `release.yml` → `reusable-release.yml`; trusted publisher entry: `release.yml` |
 | Hand-off project | `sumilabu-client` |

@@ -1,9 +1,9 @@
-// Serves ./site for the demo and its tests. The port is the first argument, or 9102.
+// Serves ./site for the demo and its tests. The port is the first argument, or 9100.
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 
-const port = Number(process.argv[2] ?? 9102);
+const port = Number(process.argv[2] ?? 9100);
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".wasm": "application/wasm" };
 
 createServer(async (request, response) => {
