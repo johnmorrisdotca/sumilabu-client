@@ -1,11 +1,18 @@
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { expect, test } from "vitest";
+import { delimiter, join } from "node:path";
+import { afterEach, expect, test, vi } from "vitest";
 import { diskCache, savedBoardKey } from "../src/node.js";
 
 const folder = () => mkdtempSync(join(tmpdir(), "sumilabu-client-test-"));
 const BOARD = "no-such-board-for-tests";
+const { platform } = process;
+const pretend = (value: string) => Object.defineProperty(process, "platform", { value });
+
+afterEach(() => {
+  pretend(platform);
+  vi.unstubAllEnvs();
+});
 
 test("a key is the first line of the project's file", () => {
   const SUMILABU_BOARD_KEY_DIR = folder();
@@ -13,6 +20,20 @@ test("a key is the first line of the project's file", () => {
   expect(savedBoardKey(BOARD, { SUMILABU_BOARD_KEY_DIR })).toBe("the-key");
   expect(savedBoardKey("no-such-board-either", { SUMILABU_BOARD_KEY_DIR })).toBeNull();
   expect(savedBoardKey(`../${BOARD}`, { SUMILABU_BOARD_KEY_DIR })).toBeNull();
+});
+
+test("on a Mac the keychain is asked first, and nowhere else", () => {
+  const bin = folder();
+  writeFileSync(join(bin, "security"), `#!/bin/sh\n[ "$3" = "sumilabu board ${BOARD}" ] && echo keychain-key || exit 44\n`);
+  chmodSync(join(bin, "security"), 0o755);
+  vi.stubEnv("PATH", `${bin}${delimiter}${process.env.PATH}`);
+  const SUMILABU_BOARD_KEY_DIR = folder();
+  for (const name of [BOARD, "only-in-a-file"]) writeFileSync(join(SUMILABU_BOARD_KEY_DIR, name), "file-key");
+  pretend("darwin");
+  expect(savedBoardKey(BOARD, { SUMILABU_BOARD_KEY_DIR })).toBe("keychain-key");
+  expect(savedBoardKey("only-in-a-file", { SUMILABU_BOARD_KEY_DIR })).toBe("file-key");
+  pretend("linux");
+  expect(savedBoardKey(BOARD, { SUMILABU_BOARD_KEY_DIR })).toBe("file-key");
 });
 
 test("answers are kept where only you can read them", () => {
