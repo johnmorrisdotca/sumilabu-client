@@ -1,6 +1,11 @@
 {
   "title": "SumiLabu Client",
   "kana": "スミラブ・クライアント",
+  "credits": {
+    "en": "The practice board uses sample tickets from this package.",
+    "ja": "練習用のボードには、このパッケージのサンプルチケットを使っています。",
+    "href": "https://github.com/johnmorrisdotca/sumilabu-client#readme"
+  },
   "job": "a client for the SumiLabu ticket board and telemetry",
   "pitch": {
     "en": "A typed client for the SumiLabu ticket board, a telemetry sender that never breaks the app it sits in, and the same board from a terminal.",
