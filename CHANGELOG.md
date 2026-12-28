@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.3] - 2026-12-28
+
+- The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。
+
 ## [1.1.2] - 2026-12-23
 
 - The name of who is writing may have accents, like José.

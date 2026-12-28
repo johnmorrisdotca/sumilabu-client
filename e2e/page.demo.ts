@@ -5,7 +5,7 @@ test("a ticket is filed, claimed, refused to somebody else, and finished", async
   await page.goto("./");
   await page.getByLabel("What is wanted?").fill("Show the week number");
   await page.getByRole("button", { name: "File it" }).click();
-  const ticket = page.getByRole("listitem").filter({ hasText: "Show the week number" });
+  const ticket = page.locator("#tickets").getByRole("listitem").filter({ hasText: "Show the week number" });
   await expect(ticket).toContainText("DEMO-3 · waiting");
   await ticket.getByRole("button", { name: "Claim" }).click();
   await expect(ticket).toContainText("held by Ann");
@@ -23,7 +23,20 @@ test("a title that is too short is refused in words", async ({ page }) => {
   await page.getByLabel("What is wanted?").fill("Clock");
   await page.getByRole("button", { name: "File it" }).click();
   await expect(page.locator("#answer")).toContainText('"reason": "invalid"');
-  await expect(page.getByRole("listitem")).toHaveCount(2);
+  await expect(page.locator("#tickets").getByRole("listitem")).toHaveCount(2);
+});
+
+test("each ready call opens the practice board with its answer", async ({ page }) => {
+  await page.goto("./#examples");
+  for (const id of ["list-example", "claim-example"]) {
+    const example = page.locator(`#${id}`);
+    const call = await example.textContent();
+    await example.click();
+    await expect(page.locator("#try")).toBeVisible();
+    await expect(page.locator("#call")).toHaveText(call ?? "");
+    await expect(page.locator("#answer")).toContainText(id === "list-example" ? "Dim the screen after sunset" : '"ok": true');
+    await page.locator("#tab-examples").click();
+  }
 });
 
 test("nothing leaves the page", async ({ page, baseURL }) => {
@@ -33,7 +46,14 @@ test("nothing leaves the page", async ({ page, baseURL }) => {
   });
   await page.goto("./");
   await page.getByRole("button", { name: "Finish" }).first().click();
-  await expect(page.getByRole("listitem").first()).toContainText("done in 1.0.0");
+  await expect(page.locator("#tickets").getByRole("listitem").first()).toContainText("done in 1.0.0");
+  await page.locator("#tab-more").click();
+  // A phone hides the second game card. Check even the images that are normally lazy.
+  await page.locator("main img").evaluateAll((images) => Promise.all(images.map((node) => {
+    const image = node as HTMLImageElement;
+    image.loading = "eager";
+    return image.decode();
+  })));
   expect(away).toEqual([]);
 });
 
@@ -43,7 +63,10 @@ for (const scheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto(`./?lang=${lang}`);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
-      await expect(page.getByRole("listitem")).toHaveCount(2);
+      await expect(page.locator("#tickets").getByRole("listitem")).toHaveCount(2);
+      const clock = lang === "ja" ? "時計に日付を表示する" : "Show the date on the clock";
+      await expect(page.locator("#tickets")).toContainText(clock);
+      await expect(page.locator("#answer")).toContainText(clock);
       await info.attach("page", { body: await page.screenshot({ fullPage: true, path: info.outputPath("page.png") }), contentType: "image/png" });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();

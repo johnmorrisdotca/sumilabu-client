@@ -11,34 +11,40 @@
 </head>
 <body>
 <main>
-  <header class="top">
-    <h1>SumiLabu Client</h1>
-    <kazoku-language-picker languages="en ja" address storage="sumilabu-client.lang"></kazoku-language-picker>
-    <kazoku-theme-switch address storage="johnmorrisdotca.theme"></kazoku-theme-switch>
-    <kazoku-page-header name="SumiLabu Client" what="A practice ticket board" what-ja="練習用のチケットボード"
-      description="File, claim and finish tickets on a practice board in your browser, and see the call and the answer for each."
-      description-ja="ブラウザーの中の練習用ボードでチケットを作り、引き受け、完了にします。それぞれの呼び出しと応答も確認できます。" meta></kazoku-page-header>
-  </header>
+  <!--family:header-->
+  <!--family:tabs-->
+  <!--tab:try-->
   <p id="intro">This board lives in this page only: nothing is sent anywhere, and it starts again when you reload. The real one needs a key, which stays on a server.</p>
   <div class="bench">
-    <section class="panel" aria-labelledby="board-title">
+    <section class="fam-panels" aria-labelledby="board-title">
       <h2 id="board-title">The board</h2>
       <div class="fam-row"><span class="fam-label" id="who-label">You are</span><fieldset class="fam-seg" id="who" aria-labelledby="who-label">
         <button type="button" data-who="Ann" aria-pressed="true">Ann</button><button type="button" data-who="Ben" aria-pressed="false">Ben</button>
       </fieldset></div>
-      <form id="new"><label class="fam-label" for="title" id="title-label">What is wanted?</label><input id="title" class="fam-field" autocomplete="off"><button type="submit" class="fam-button" data-primary="true" id="add">File it</button></form>
+      <form id="new" class="fam-row"><label class="fam-label" for="title" id="title-label">What is wanted?</label><input id="title" class="fam-field" autocomplete="off"><button type="submit" class="fam-button" data-primary="true" id="add">File it</button></form>
       <ul id="tickets"></ul>
     </section>
-    <section class="panel" aria-labelledby="call-title">
+    <section class="fam-panels" aria-labelledby="call-title">
       <h2 id="call-title">The call</h2>
       <pre><code id="call"></code></pre>
       <h2 id="answer-title">The answer</h2>
       <pre aria-live="polite"><code id="answer"></code></pre>
     </section>
   </div>
-  <p class="links"><a href="docs/" id="docs">Documentation</a> <a href="https://github.com/johnmorrisdotca/sumilabu-client">GitHub</a> <a href="https://www.npmjs.com/package/@johnmorrisdotca/sumilabu-client">npm</a></p>
-  <kazoku-page-credits credits="Written by John Morris. MIT licence." credits-ja="制作：John Morris。MIT ライセンス。"></kazoku-page-credits>
+  <!--tab:examples-->
+  <p data-say="choose"></p>
+  <div class="fam-actions">
+    <button type="button" class="fam-button" id="list-example"><code>await board.list();</code></button>
+    <button type="button" class="fam-button" id="claim-example"><code id="claim-call"></code></button>
+  </div>
+  <!--tab:use-->
+  <div id="docs">
+    <!--family:install-->
+  </div>
+  <!--/family:tabs-->
+  <!--family:footer-->
 </main>
+<!--family:script-->
 <script type="module" src="kazoku-parts.js"></script>
 <script type="module" src="demo.js"></script>
 </body>
