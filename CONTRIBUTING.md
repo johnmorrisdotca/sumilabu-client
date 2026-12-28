@@ -9,7 +9,7 @@ Bug reports and ideas go in the [issues](https://github.com/johnmorrisdotca/sumi
 - **A refusal is returned, an outage is thrown, and telemetry never throws.**
 - **Every export has TSDoc with an `@example`**, which `pnpm docs:check` compiles or runs.
 - **One language to a docs page.** A guide in `docs/guides/` has its Japanese twin in `docs/guides/ja/`. The README holds both.
-- **Ports.** 9102 to 9126: 9102 is the demo and 9103 the tests.
+- **Ports.** 9100 to 9124: 9100 is the demo and 9101 the tests.
 
 ## Commands
 
@@ -19,7 +19,7 @@ pnpm check         # lint, build, types, tests with coverage floors, the family'
 pnpm docs:check    # the guides and every example
 pnpm test:usage    # the package as npm packs it, installed somewhere else
 pnpm test:demo     # the demo on a phone and a desk, with axe
-pnpm dev           # the demo and docs at http://127.0.0.1:9102/
+pnpm dev           # the demo and docs at http://127.0.0.1:9100/
 ```
 
 Add a line to `CHANGELOG.md` under **Unreleased** for every change.
